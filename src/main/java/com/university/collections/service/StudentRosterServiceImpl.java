@@ -1,5 +1,6 @@
 package com.university.collections.service;
 
+import com.sun.source.tree.BreakTree;
 import com.university.collections.comparator.StudentGpaComparator;
 import com.university.collections.comparator.StudentNameComparator;
 import com.university.collections.model.Student;
@@ -40,6 +41,7 @@ public class StudentRosterServiceImpl implements StudentRosterService {
         // Instruction:
         // Instantiate the `roster` field as an empty `ArrayList<Student>`.
         // Example: this.roster = new ArrayList<>();
+
         this.roster = new ArrayList<>();
     }
 
@@ -58,7 +60,16 @@ public class StudentRosterServiceImpl implements StudentRosterService {
     @Override
     public boolean addStudent(Student student) {
         // TODO [TASK 2]: Student implementation here
-        return false;
+        if (student== null){
+            return false;
+        }
+        for (Student s : roster){
+            if (s.getId() == student.getId()){
+                return false;
+            }
+        }
+       return roster.add(student);
+
     }
 
     /**
@@ -81,7 +92,16 @@ public class StudentRosterServiceImpl implements StudentRosterService {
     @Override
     public boolean insertStudentAt(int index, Student student) {
         // TODO [TASK 3]: Student implementation here
-        return false;
+        if (student == null || index < 0 || index > roster.size()) {
+            return false;
+        }
+        for (Student s : roster) {
+            if (s.getId() == student.getId()) {
+                return false;
+            }
+        }
+        roster.add(index, student);
+        return true;
     }
 
     /**
@@ -91,13 +111,16 @@ public class StudentRosterServiceImpl implements StudentRosterService {
      * - Validate index: must be >= 0 and < roster.size().
      * - If index is out of bounds, return null.
      * - Return the student at the specified position using `roster.get(index)`.
-     * 
+     *
      * Related API: `List.get(int index)`
      */
     @Override
     public Student getStudentAt(int index) {
         // TODO [TASK 4]: Student implementation here
-        return null;
+            if (index >= 0 && index < roster.size()){
+         return  roster.get(index);
+            }
+            return null;
     }
 
     /**
@@ -114,7 +137,10 @@ public class StudentRosterServiceImpl implements StudentRosterService {
     @Override
     public Student updateStudentAt(int index, Student updatedStudent) {
         // TODO [TASK 5]: Student implementation here
-        return null;
+        if (index <0 || index >= roster.size() || updatedStudent == null){
+          return null;
+        }
+        return roster.set(index,updatedStudent);
     }
 
     /**
@@ -132,6 +158,11 @@ public class StudentRosterServiceImpl implements StudentRosterService {
     @Override
     public Student findStudentById(int id) {
         // TODO [TASK 6]: Student implementation here
+        for (Student s : roster){
+            if (s.getId()==id){
+                return s;
+            }
+        }
         return null;
     }
 
@@ -152,7 +183,11 @@ public class StudentRosterServiceImpl implements StudentRosterService {
     @Override
     public boolean containsStudent(Student student) {
         // TODO [TASK 7]: Student implementation here
-        return false;
+        if (student == null ){
+            return false;
+        }
+
+        return roster.contains(student);
     }
 
     /**
@@ -167,7 +202,10 @@ public class StudentRosterServiceImpl implements StudentRosterService {
     @Override
     public int indexOfStudent(Student student) {
         // TODO [TASK 8]: Student implementation here
+    if (student== null){
         return -1;
+    }
+    return roster.indexOf(student);
     }
 
     /**
@@ -187,6 +225,9 @@ public class StudentRosterServiceImpl implements StudentRosterService {
     @Override
     public Student removeStudentAt(int index) {
         // TODO [TASK 9]: Student implementation here
+        if (index >= 0 && index < roster.size()){
+          return roster.remove(index);
+        }
         return null;
     }
 
@@ -203,7 +244,10 @@ public class StudentRosterServiceImpl implements StudentRosterService {
     @Override
     public boolean removeStudent(Student student) {
         // TODO [TASK 10]: Student implementation here
-        return false;
+        if (student==null){
+            return false;
+        }
+        return  roster.remove(student);
     }
 
     /**
@@ -238,7 +282,17 @@ public class StudentRosterServiceImpl implements StudentRosterService {
     @Override
     public int removeStudentsWithGpaBelow(double cutoffGpa) {
         // TODO [TASK 11]: Student implementation here
-        return 0;
+        int count = 0;
+        Iterator<Student> it = roster.iterator();
+        while (it.hasNext()){
+            Student s = it.next();
+          if (s.getGpa() < cutoffGpa){
+              it.remove();
+              count++;
+          }
+
+        }
+       return count;
     }
 
     /**
@@ -253,6 +307,10 @@ public class StudentRosterServiceImpl implements StudentRosterService {
     @Override
     public void addAllStudents(Collection<Student> newStudents) {
         // TODO [TASK 12]: Student implementation here
+        if (newStudents == null || newStudents.isEmpty()){
+            return;
+        }
+        roster.addAll(newStudents);
     }
 
     /**
@@ -268,7 +326,7 @@ public class StudentRosterServiceImpl implements StudentRosterService {
     @Override
     public Student[] toArrayCopy() {
         // TODO [TASK 13]: Student implementation here
-        return new Student[0];
+  return roster.toArray(new Student[0]);
     }
 
     /**
@@ -286,6 +344,8 @@ public class StudentRosterServiceImpl implements StudentRosterService {
     @Override
     public void sortByName() {
         // TODO [TASK 14]: Student implementation here
+
+        roster.sort(new StudentNameComparator());
     }
 
     /**
@@ -300,6 +360,8 @@ public class StudentRosterServiceImpl implements StudentRosterService {
     @Override
     public void sortByGpaDescending() {
         // TODO [TASK 15]: Student implementation here
+
+        roster.sort(new StudentGpaComparator());
     }
 
     /**
@@ -313,6 +375,8 @@ public class StudentRosterServiceImpl implements StudentRosterService {
     @Override
     public void sortByIdAscending() {
         // TODO [TASK 16]: Student implementation here
+
+roster.sort(Comparator.comparingInt(Student::getId));
     }
 
     /**
@@ -328,27 +392,39 @@ public class StudentRosterServiceImpl implements StudentRosterService {
     @Override
     public boolean enrollCourse(int studentId, String courseName) {
         // TODO [TASK 17]: Student implementation here
-        return false;
+      Student student = findStudentById(studentId);
+      if (student== null){
+          return false;
+      } else if (courseName==null || courseName.isEmpty()) {
+          return false;
+      }
+     List<String> courses = student.getEnrolledCourses();
+      if (courses.contains(courseName)){
+          return false;
+      }
+      courses.add(courseName);
+      return true;
     }
-
     /**
      * TASK 18: COLLECTION SIZING AND STATE (size, isEmpty, clear)
      */
     @Override
     public int getSize() {
         // TODO [TASK 18.A]: Return the number of elements using roster.size()
-        return 0;
+
+        return roster.size();
     }
 
     @Override
     public boolean isEmpty() {
         // TODO [TASK 18.B]: Return true if roster has no elements using roster.isEmpty()
-        return true;
+        return roster.isEmpty();
     }
 
     @Override
     public void clearRoster() {
         // TODO [TASK 18.C]: Remove all elements from roster using roster.clear()
+        roster.clear();
     }
 
     @Override
