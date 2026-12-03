@@ -40,7 +40,7 @@ public class StudentRosterServiceImpl implements StudentRosterService {
         // Instruction:
         // Instantiate the `roster` field as an empty `ArrayList<Student>`.
         // Example: this.roster = new ArrayList<>();
-        this.roster = new ArrayList<>();
+        this.roster = new ArrayList<Student>();
     }
 
     /**
@@ -58,7 +58,17 @@ public class StudentRosterServiceImpl implements StudentRosterService {
     @Override
     public boolean addStudent(Student student) {
         // TODO [TASK 2]: Student implementation here
-        return false;
+        if (student == null) return false;
+        int id = student.getId();
+        for (Student value : roster) {
+            if (value.getId() == id) {
+                return false;
+            }
+        }
+
+
+         roster.add(student);
+        return true;
     }
 
     /**
@@ -80,7 +90,23 @@ public class StudentRosterServiceImpl implements StudentRosterService {
      */
     @Override
     public boolean insertStudentAt(int index, Student student) {
-        // TODO [TASK 3]: Student implementation here
+        //null check
+        if (student == null) return false;
+        //duplicate check
+        int id = student.getId();
+
+        for (Student value : roster) {
+            if (value.getId() == id) {
+                return false;
+            }
+        }
+
+        //logic to add
+        if( 0 <= index && index<= roster.size()) {
+                roster.add(index, student);
+                return true;
+        }
+
         return false;
     }
 
@@ -97,6 +123,11 @@ public class StudentRosterServiceImpl implements StudentRosterService {
     @Override
     public Student getStudentAt(int index) {
         // TODO [TASK 4]: Student implementation here
+
+        if(index >= 0 && index< roster.size()){
+            return roster.get(index);
+        }
+
         return null;
     }
 
@@ -114,6 +145,13 @@ public class StudentRosterServiceImpl implements StudentRosterService {
     @Override
     public Student updateStudentAt(int index, Student updatedStudent) {
         // TODO [TASK 5]: Student implementation here
+        boolean validIndex = index >= 0 && index< roster.size();
+        boolean studentIsNotNull = updatedStudent != null;
+
+        if(validIndex && studentIsNotNull){
+            return roster.set(index, updatedStudent);
+        }
+
         return null;
     }
 
@@ -132,6 +170,13 @@ public class StudentRosterServiceImpl implements StudentRosterService {
     @Override
     public Student findStudentById(int id) {
         // TODO [TASK 6]: Student implementation here
+
+        for (Student s : roster){
+            if (s.getId()==id){
+                return s;
+            }
+        }
+
         return null;
     }
 
@@ -152,7 +197,7 @@ public class StudentRosterServiceImpl implements StudentRosterService {
     @Override
     public boolean containsStudent(Student student) {
         // TODO [TASK 7]: Student implementation here
-        return false;
+        return roster.contains(student);
     }
 
     /**
@@ -167,6 +212,10 @@ public class StudentRosterServiceImpl implements StudentRosterService {
     @Override
     public int indexOfStudent(Student student) {
         // TODO [TASK 8]: Student implementation here
+        if (student !=null){
+            return roster.indexOf(student);
+        }
+
         return -1;
     }
 
@@ -187,6 +236,11 @@ public class StudentRosterServiceImpl implements StudentRosterService {
     @Override
     public Student removeStudentAt(int index) {
         // TODO [TASK 9]: Student implementation here
+        boolean validIndex = index >= 0 && index< roster.size();
+
+        if(validIndex){
+            return roster.remove(index);
+        }
         return null;
     }
 
@@ -203,6 +257,9 @@ public class StudentRosterServiceImpl implements StudentRosterService {
     @Override
     public boolean removeStudent(Student student) {
         // TODO [TASK 10]: Student implementation here
+        if (roster.contains(student)){
+            return roster.remove(student);
+        }
         return false;
     }
 
@@ -238,7 +295,16 @@ public class StudentRosterServiceImpl implements StudentRosterService {
     @Override
     public int removeStudentsWithGpaBelow(double cutoffGpa) {
         // TODO [TASK 11]: Student implementation here
-        return 0;
+        int count=0;
+        Iterator<Student> it = roster.iterator();
+        while (it.hasNext()) {
+            Student s = it.next();
+            if (s.getGpa() < cutoffGpa) {
+                it.remove(); // Safe removal!
+                count++;
+           }
+        }
+        return count;
     }
 
     /**
@@ -252,7 +318,11 @@ public class StudentRosterServiceImpl implements StudentRosterService {
      */
     @Override
     public void addAllStudents(Collection<Student> newStudents) {
+
         // TODO [TASK 12]: Student implementation here
+        if(!newStudents.isEmpty()){
+            roster.addAll(newStudents);
+        }
     }
 
     /**
@@ -268,7 +338,7 @@ public class StudentRosterServiceImpl implements StudentRosterService {
     @Override
     public Student[] toArrayCopy() {
         // TODO [TASK 13]: Student implementation here
-        return new Student[0];
+        return roster.toArray(new Student[0]);
     }
 
     /**
@@ -286,6 +356,7 @@ public class StudentRosterServiceImpl implements StudentRosterService {
     @Override
     public void sortByName() {
         // TODO [TASK 14]: Student implementation here
+        roster.sort(new StudentNameComparator());
     }
 
     /**
@@ -300,6 +371,7 @@ public class StudentRosterServiceImpl implements StudentRosterService {
     @Override
     public void sortByGpaDescending() {
         // TODO [TASK 15]: Student implementation here
+        roster.sort(new StudentGpaComparator());
     }
 
     /**
@@ -313,6 +385,7 @@ public class StudentRosterServiceImpl implements StudentRosterService {
     @Override
     public void sortByIdAscending() {
         // TODO [TASK 16]: Student implementation here
+        roster.sort(Comparator.comparingInt(Student::getId));
     }
 
     /**
@@ -328,27 +401,40 @@ public class StudentRosterServiceImpl implements StudentRosterService {
     @Override
     public boolean enrollCourse(int studentId, String courseName) {
         // TODO [TASK 17]: Student implementation here
+        Student student = findStudentById(studentId);
+
+        if (student == null || courseName == null || courseName.isEmpty()) {
+            return false;
+        }
+
+        List<String> courses = student.getEnrolledCourses();
+
+        if (!courses.contains(courseName)) {
+            courses.add(courseName);
+            return true;
+        }
+
         return false;
     }
-
     /**
      * TASK 18: COLLECTION SIZING AND STATE (size, isEmpty, clear)
      */
     @Override
     public int getSize() {
         // TODO [TASK 18.A]: Return the number of elements using roster.size()
-        return 0;
+        return roster.size();
     }
 
     @Override
     public boolean isEmpty() {
         // TODO [TASK 18.B]: Return true if roster has no elements using roster.isEmpty()
-        return true;
+        return roster.isEmpty();
     }
 
     @Override
     public void clearRoster() {
         // TODO [TASK 18.C]: Remove all elements from roster using roster.clear()
+        roster.clear();
     }
 
     @Override

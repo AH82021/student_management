@@ -34,7 +34,6 @@ class StudentRosterServiceTest {
     void testAddStudent() {
         Student s1 = new Student(1, "Alice", 3.8);
         Student duplicate = new Student(1, "Alice Clone", 3.9);
-
         assertTrue(service.addStudent(s1), "Should successfully add new student");
         assertFalse(service.addStudent(duplicate), "Should reject student with duplicate ID");
         assertFalse(service.addStudent(null), "Should reject null student");
