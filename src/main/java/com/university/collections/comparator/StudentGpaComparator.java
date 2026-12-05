@@ -27,6 +27,9 @@ public class StudentGpaComparator implements Comparator<Student> {
         // - Return positive int if s1 has LOWER GPA than s2 (s2 comes first)
         //
         // Your code here:
+        if (s1.getGpa() > s2.getGpa()) return -1;
+        if (s1.getGpa() < s2.getGpa()) return 1;
+
         return 0;
     }
 }

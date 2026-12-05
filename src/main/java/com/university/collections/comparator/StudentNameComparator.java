@@ -27,6 +27,9 @@ public class StudentNameComparator implements Comparator<Student> {
         // - Return positive int if s1.getName() comes after s2.getName()
         //
         // Your code here:
+        int result = s1.getName().compareTo(s2.getName());
+        if (result < 0) return -1;
+        if (result > 0) return 1;
         return 0;
     }
 }
