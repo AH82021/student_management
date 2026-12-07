@@ -256,5 +256,6 @@ public class App {
     private static void handleClearAll(StudentRosterService service) {
         service.clearRoster();
         System.out.println(">> Roster cleared via clearRoster().");
+        System.out.println("demo for pushing the project");
     }
 }
